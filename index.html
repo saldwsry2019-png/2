@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>الخزنة السرية التفاعلية</title>
+    <style>
+        :root { --safe-color: #2c3e50; --gold-color: #f1c40f; --dark-bg: #1a1a1a; }
+        body { margin: 0; background-color: var(--dark-bg); font-family: sans-serif; display: flex; justify-content: center; align-items: center; min-height: 100vh; color: #fff; perspective: 2000px; }
+        .safe-wrapper { position: relative; width: 90%; max-width: 380px; height: 520px; }
+        
+        /* الخلفية التي يظهر فيها الرابط */
+        .secret-background { position: absolute; top: 0; left: 0; width: 100%; height: 100%; background-color: #111; border: 10px solid #222; border-radius: 15px; z-index: 1; display: flex; flex-direction: column; justify-content: center; align-items: center; }
+        .prize-link { color: var(--gold-color); font-size: 20px; text-decoration: none; border: 2px solid var(--gold-color); padding: 15px; border-radius: 10px; }
+
+        /* الباب */
+        .main-safe-door { background-color: var(--safe-color); border: 10px solid #34495e; border-radius: 15px; padding: 35px 20px; text-align: center; width: 100%; height: 100%; box-sizing: border-box; position: absolute; top: 0; left: 0; z-index: 10; transform-origin: left center; transition: transform 2.5s cubic-bezier(0.4, 0, 0.2, 1); }
+        .open-entire-safe { transform: rotateY(115deg); }
+        
+        .inputs-container { display: flex; justify-content: center; gap: 10px; margin-bottom: 30px; }
+        .number-input { width: 70px; height: 70px; font-size: 28px; text-align: center; border-radius: 10px; border: 3px solid #7f8c8d; }
+        
+        .wheel { width: 150px; height: 150px; border-radius: 50%; background: radial-gradient(circle, #7f8c8d 30%, #2c3e50 31%); border: 7px solid #bdc3c7; margin: 0 auto; cursor: pointer; }
+        
+        .shake-animation { animation: shakeSafe 0.4s ease-in-out; }
+        @keyframes shakeSafe { 0%, 100% { transform: translateX(0); } 25% { transform: translateX(-10px); } 75% { transform: translateX(10px); } }
+        
+        #status-message { margin-top: 20px; font-weight: bold; min-height: 25px; }
+    </style>
+</head>
+<body>
+
+    <div class="safe-wrapper">
+        <div class="secret-background">
+            <h2>تم فتح الخزنة!</h2>
+            <a href="https://ibb.co/XTDw0sF" target="_blank" class="prize-link">اضغط هنا للوصول إلى الكنز</a>
+        </div>
+
+        <div class="main-safe-door" id="safe-door">
+            <h2>أدخل الرمز </h2>
+            <div class="inputs-container">
+                <input type="number" class="number-input" id="num1" maxlength="1">
+                <input type="number" class="number-input" id="num2" maxlength="1">
+                <input type="number" class="number-input" id="num3" maxlength="1">
+            </div>
+            <div class="wheel" onclick="tryOpenSafe()" id="wheelBtn"></div>
+            <div id="status-message"></div>
+        </div>
+    </div>
+
+    <script>
+        function tryOpenSafe() {
+            const n1 = document.getElementById('num1').value;
+            const n2 = document.getElementById('num2').value;
+            const n3 = document.getElementById('num3').value;
+            const door = document.getElementById('safe-door');
+            const msg = document.getElementById('status-message');
+            const btn = document.getElementById('wheelBtn');
+
+            // تم تغيير الرمز إلى 740
+            if (n1 == "0" && n2 == "4" && n3 == "7") {
+                msg.textContent = "جاري الفتح...";
+                door.classList.add('open-entire-safe');
+            } else {
+                let count = 5;
+                btn.style.pointerEvents = "none";
+                door.classList.add('shake-animation');
+                
+                const timer = setInterval(() => {
+                    msg.textContent = "خطأ! انتظر " + count + " ثوانٍ.";
+                    count--;
+                    if (count < 0) {
+                        clearInterval(timer);
+                        msg.textContent = "";
+                        btn.style.pointerEvents = "auto";
+                        door.classList.remove('shake-animation');
+                    }
+                }, 1000);
+            }
+        }
+    </script>
+</body>
+</html>
